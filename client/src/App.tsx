@@ -16,8 +16,8 @@ function App() {
   }, []);
 
   return (
-    <div style={{ padding: 24, fontFamily: "sans-serif" }}>
-      <h1>Dev Platform</h1>
+    <div className="p-6">
+      <h1 className="text-4xl font-bold">Dev Platform</h1>
       {error && <p>{error}</p>}
       {health && (
         <p>
@@ -30,4 +30,3 @@ function App() {
 }
 
 export default App;
-      
