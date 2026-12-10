@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-
-const API_URL = import.meta.env.VITE_API_URL;
+import { Routes, Route, Link } from "react-router-dom";
+import Home from "./pages/Home";
+import About from "./pages/About";
+import api from "./lib/api";
 
 type Health = { status: string; database: string };
 
@@ -9,23 +11,39 @@ function App() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch(`${API_URL}/api/health`)
-      .then((res) => res.json())
-      .then(setHealth)
+    api
+      .get("/api/health")
+      .then((res) => setHealth(res.data))
       .catch(() => setError("Could not reach the server"));
   }, []);
 
   return (
-    <div className="p-6">
-      <h1 className="text-4xl font-bold">Dev Platform</h1>
-      {error && <p>{error}</p>}
-      {health && (
-        <p>
-          Server: {health.status} | Database: {health.database}
-        </p>
-      )}
-      {!health && !error && <p>Checking server...</p>}
-    </div>
+    <>
+      <nav className="p-4">
+        <Link to="/">Home</Link>
+        {" | "}
+        <Link to="/about">About</Link>
+      </nav>
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+      </Routes>
+
+      <div className="p-6">
+        <h1 className="text-4xl font-bold">Dev Platform</h1>
+
+        {error && <p>{error}</p>}
+
+        {health && (
+          <p>
+            Server: {health.status} | Database: {health.database}
+          </p>
+        )}
+
+        {!health && !error && <p>Checking server...</p>}
+      </div>
+    </>
   );
 }
 
