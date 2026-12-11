@@ -1,14 +1,25 @@
 import { useEffect, useState } from "react";
-import { Routes, Route, Link } from "react-router-dom";
 import Home from "./pages/Home";
 import About from "./pages/About";
+import Login from "./pages/Login";
 import api from "./lib/api";
+import { Routes, Route, Link, useNavigate } from "react-router-dom";
+import { useAuth } from "./hooks/useAuth";
+import Profile from "./pages/Profile";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 type Health = { status: string; database: string };
 
 function App() {
   const [health, setHealth] = useState<Health | null>(null);
   const [error, setError] = useState("");
+  const { user, logout, loading } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
   useEffect(() => {
     api
@@ -19,15 +30,32 @@ function App() {
 
   return (
     <>
-      <nav className="p-4">
+      <nav className="p-4 flex items-center gap-4">
         <Link to="/">Home</Link>
-        {" | "}
         <Link to="/about">About</Link>
+
+        {!loading &&
+          (user ? (
+            <>
+              <span className="ml-auto">@{user.username}</span>
+
+              <button onClick={handleLogout} className="rounded-lg bg-red-600 px-4 py-2 text-white">
+                Logout
+              </button>
+            </>
+          ) : (
+            <Link to="/login">Login</Link>
+          ))}
       </nav>
 
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
+        <Route path="/login" element={<Login />} />
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/profile" element={<Profile />} />
+        </Route>
       </Routes>
 
       <div className="p-6">
