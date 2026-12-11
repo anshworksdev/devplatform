@@ -7,6 +7,16 @@ interface User {
   _id?: string;
   name: string;
   username: string;
+  bio?: string;
+  location?: string;
+  avatar?: string;
+  skills?: string[];
+  socialLinks?: {
+    github?: string;
+    linkedin?: string;
+    twitter?: string;
+    instagram?: string;
+  };
 }
 
 interface AuthContextType {
@@ -14,6 +24,9 @@ interface AuthContextType {
   loading: boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => void;
+  updateProfile: (
+    data: Partial<Pick<User, "name" | "bio" | "location" | "skills" | "socialLinks">>,
+  ) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -52,7 +65,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
 
     localStorage.setItem("token", response.data.token);
-    setUser(response.data.user);
+
+    const profileResponse = await api.get("/api/auth/me");
+    setUser(profileResponse.data.user);
   };
 
   const logout = () => {
@@ -60,7 +75,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(null);
   };
 
+  const updateProfile = async (
+    data: Partial<Pick<User, "name" | "bio" | "location" | "skills" | "socialLinks">>,
+  ) => {
+    const response = await api.patch("/api/users/me", data);
+    setUser(response.data.user);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, loading, login, logout, updateProfile }}>
+      {children}
+    </AuthContext.Provider>
   );
 };

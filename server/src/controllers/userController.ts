@@ -22,3 +22,49 @@ export const getMe = async (req: AuthRequest, res: Response) => {
     });
   }
 };
+
+
+
+
+
+export const updateProfile = async (
+  req: AuthRequest,
+  res: Response
+) => {
+  try {
+    const { name, bio, location, skills, socialLinks } = req.body;
+
+    const user = await User.findById(req.userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    if (name !== undefined) user.name = name;
+    if (bio !== undefined) user.bio = bio;
+    if (location !== undefined) user.location = location;
+    if (skills !== undefined) user.skills = skills;
+
+    if (socialLinks !== undefined) {
+      user.socialLinks = {
+        github: socialLinks.github ?? user.socialLinks.github,
+        linkedin: socialLinks.linkedin ?? user.socialLinks.linkedin,
+        twitter: socialLinks.twitter ?? user.socialLinks.twitter,
+        instagram: socialLinks.instagram ?? user.socialLinks.instagram,
+      };
+    }
+
+    await user.save();
+
+    return res.status(200).json({
+      message: "Profile updated successfully",
+      user,
+    });
+  } catch (error) {
+    return res.status(400).json({
+      message: "Failed to update profile",
+    });
+  }
+};

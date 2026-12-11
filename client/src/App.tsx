@@ -7,6 +7,7 @@ import { Routes, Route, Link, useNavigate } from "react-router-dom";
 import { useAuth } from "./hooks/useAuth";
 import Profile from "./pages/Profile";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Register from "./pages/Register";
 
 type Health = { status: string; database: string };
 
@@ -44,7 +45,10 @@ function App() {
               </button>
             </>
           ) : (
-            <Link to="/login">Login</Link>
+            <>
+              <Link to="/login">Login</Link>
+              <Link to="/register">Register</Link>
+            </>
           ))}
       </nav>
 
@@ -52,6 +56,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<Profile />} />
