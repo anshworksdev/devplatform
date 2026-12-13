@@ -100,10 +100,10 @@ const PublicProfile = () => {
   );
 
   return (
-    <div className="max-w-3xl mx-auto p-6">
-      <div className="border rounded-xl p-6">
+    <div className="directory max-w-3xl mx-auto p-6">
+      <div className="profile-sheet">
         <div className="flex justify-between items-start">
-          <div className="w-20 h-20 rounded-full bg-cyan-600 flex items-center justify-center text-3xl text-white">
+          <div className="w-20 h-20 rounded-full bg-indigo-600 flex items-center justify-center text-3xl text-white">
             {user.name.charAt(0).toUpperCase()}
           </div>
 
@@ -124,7 +124,7 @@ const PublicProfile = () => {
 
         <div className="flex flex-wrap gap-2 mt-2">
           {user.skills?.map((skill, index) => (
-            <span key={index} className="bg-cyan-900 text-cyan-100 px-3 py-1 rounded-full">
+            <span key={index} className="bg-indigo-900 text-indigo-100 px-3 py-1 rounded-full">
               {skill}
             </span>
           ))}
@@ -141,7 +141,7 @@ const PublicProfile = () => {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-cyan-600 capitalize"
+                  className="text-indigo-600 capitalize"
                 >
                   {platform}
                 </a>
@@ -161,7 +161,7 @@ const PublicProfile = () => {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="border border-cyan-600 text-cyan-600 px-4 py-2 rounded-lg capitalize"
+                  className="border border-indigo-600 text-indigo-600 px-4 py-2 rounded-lg capitalize"
                 >
                   {platform === "resume" ? "View Resume" : platform}
                 </a>

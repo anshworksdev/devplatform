@@ -2,6 +2,7 @@ import { Response } from "express";
 import { isObjectIdOrHexString } from "mongoose";
 import { AuthRequest } from "../middleware/authMiddleware";
 import User, { goals, levels } from "../models/User";
+import { ensureMatch } from "./matchController";
 import Swipe from "../models/Swipe";
 
 export async function discover(req: AuthRequest, res: Response) {
@@ -56,7 +57,10 @@ export async function decide(req: AuthRequest, res: Response) {
     if (!available) return res.status(404).json({ message: "Developer unavailable" });
 
     await Swipe.create({ from, to, decision });
-    return res.status(201).json({ decision });
+    const mutual = decision === "interested" &&
+      await Swipe.exists({ from: to, to: from, decision: "interested" });
+    const match = mutual ? await ensureMatch(from, to) : null;
+    return res.status(201).json({ decision, matched: Boolean(match?.active) });
   } catch (error) {
     if ((error as { code?: number }).code === 11000) {
       return res.status(409).json({ message: "Decision already recorded" });

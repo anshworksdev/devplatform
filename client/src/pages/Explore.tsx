@@ -61,10 +61,9 @@ const Explore = () => {
   useEffect(() => {
     const controller = new AbortController();
 
-    setLoading(true);
-    setError("");
-
     const timer = setTimeout(async () => {
+      setLoading(true);
+      setError("");
       try {
         const response = await api.get("/api/users", {
           params: {
@@ -108,7 +107,7 @@ const Explore = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto p-6">
+    <div className="directory max-w-6xl mx-auto p-6">
       <h1 className="text-3xl font-bold mb-6">Explore Developers</h1>
 
       <input
@@ -132,7 +131,7 @@ const Explore = () => {
               setPage(1);
             }}
             className={`px-4 py-2 rounded-full border ${
-              !selectedSkill ? "bg-cyan-600 text-white" : ""
+              !selectedSkill ? "bg-indigo-600 text-white" : ""
             }`}
           >
             All
@@ -146,7 +145,7 @@ const Explore = () => {
                 setPage(1);
               }}
               className={`px-4 py-2 rounded-full border ${
-                selectedSkill === skill ? "bg-cyan-600 text-white" : ""
+                selectedSkill === skill ? "bg-indigo-600 text-white" : ""
               }`}
             >
               {skill} ({count})
@@ -157,7 +156,7 @@ const Explore = () => {
 
       <div className="flex flex-wrap items-center gap-4 mb-6">
         {(search || selectedSkill) && (
-          <button onClick={clearFilters} className="text-cyan-600">
+          <button onClick={clearFilters} className="text-indigo-600">
             Clear filters
           </button>
         )}
@@ -171,13 +170,13 @@ const Explore = () => {
         <>
           <p className="text-gray-500 mb-4">{total} developers found</p>
 
-          {developers.length === 0 && <p>No developers found.</p>}
+          {developers.length === 0 && <p>No developers match these filters. Try another skill or clear the filters.</p>}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {developers.map((developer) => (
-              <div key={developer._id} className="border rounded-xl p-5 flex flex-col gap-4">
+              <div key={developer._id} className="profile-sheet flex flex-col gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xl">
+                  <div className="w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xl">
                     {developer.name.charAt(0).toUpperCase()}
                   </div>
 
@@ -195,7 +194,7 @@ const Explore = () => {
                   {developer.skills?.map((skill, index) => (
                     <span
                       key={index}
-                      className="bg-cyan-900 text-cyan-100 px-3 py-1 rounded-full text-sm"
+                      className="bg-indigo-900 text-indigo-100 px-3 py-1 rounded-full text-sm"
                     >
                       {skill}
                     </span>
@@ -211,7 +210,7 @@ const Explore = () => {
                         href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-cyan-600 capitalize"
+                        className="text-indigo-600 capitalize"
                       >
                         {platform}
                       </a>
@@ -220,7 +219,7 @@ const Explore = () => {
 
                 <Link
                   to={`/profile/${encodeURIComponent(developer.username)}`}
-                  className="mt-auto bg-cyan-600 text-white text-center rounded-lg py-2"
+                  className="mt-auto bg-indigo-600 text-white text-center rounded-lg py-2"
                 >
                   View Profile
                 </Link>

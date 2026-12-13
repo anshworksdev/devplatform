@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { Heart, X } from "lucide-react";
+import type { PointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import "./Discover.css";
@@ -18,6 +20,10 @@ interface Developer {
 }
 
 export default function Discover() {
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+  const [offset, setOffset] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [matchedName, setMatchedName] = useState("");
   const [query, setQuery] = useState("");
   const [round, setRound] = useState(0);
   const [developer, setDeveloper] = useState<Developer | null>(null);
@@ -27,6 +33,8 @@ export default function Discover() {
   const [notice, setNotice] = useState("");
 
   function refresh(filters: string, message = "") {
+    drag.current = null;
+    setOffset(0);
     setLoading(true);
     setDeveloper(null);
     setError("");
@@ -50,13 +58,29 @@ export default function Discover() {
     return () => controller.abort();
   }, [query, round]);
 
+  function finishSwipe(event: PointerEvent<HTMLElement>) {
+    const start = drag.current;
+    if (!start || start.id !== event.pointerId) return;
+    drag.current = null;
+    setOffset(0);
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (event.type === "pointerup" && Math.abs(dx) > 90 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+      void decide(dx > 0 ? "interested" : "pass");
+    }
+  }
+
   async function decide(decision: "pass" | "interested") {
     if (!developer || saving) return;
     setSaving(true);
     setNotice("");
     setError("");
     try {
-      await api.post("/api/discover/" + developer._id, { decision });
+      const { data } = await api.post("/api/discover/" + developer._id, { decision });
+      if (data.matched) {
+        setMatchedName(developer.name);
+        dialog.current?.showModal();
+      }
       refresh(query, decision === "pass" ? "Passed." : "Interest saved.");
     } catch (err) {
       const status = axios.isAxiosError(err) && err.response?.status;
@@ -72,9 +96,15 @@ export default function Discover() {
 
   return (
     <main className="discover">
+      <dialog ref={dialog} className="match-dialog" aria-labelledby="match-title">
+        <h2 id="match-title">It's a match!</h2>
+        <p>You and {matchedName} are both interested in collaborating.</p>
+        <Link to="/matches">View matches</Link>
+        <button onClick={() => dialog.current?.close()}>Keep discovering</button>
+      </dialog>
       <div className="discover-layout">
         <h1 className="discover-title">Discover developers</h1>
-        <p className="discover-intro">Find someone to build or learn with. Each decision moves you to the next profile.</p>
+        <p className="discover-intro">Find someone to build or learn with. Swipe right for Interested or left to pass. Both choices remove the card.</p>
         <form className="discover-panel discover-filters" onReset={() => refresh("")} onSubmit={event => {
           event.preventDefault();
           const params = new URLSearchParams();
@@ -110,7 +140,30 @@ export default function Discover() {
           {notice && <p className="discover-notice">{notice}</p>}
           {error && <p role="alert" className="discover-error">{error}</p>}
           {loading ? <p role="status">Finding developers...</p> : developer ? (
-            <article className="discover-panel discover-card">
+            <article
+              className="discover-panel discover-card"
+              style={{ transform: "translateX(" + offset + "px) rotate(" + offset / 28 + "deg)" }}
+              data-dragging={!!offset}
+              onPointerDown={event => {
+                if (saving || !event.isPrimary || event.button !== 0 ||
+                  (event.target as Element).closest("a, button")) return;
+                event.currentTarget.setPointerCapture(event.pointerId);
+                drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+              }}
+              onPointerMove={event => {
+                if (drag.current?.id === event.pointerId) {
+                  setOffset(Math.max(-150, Math.min(150, event.clientX - drag.current.x)));
+                }
+              }}
+              onPointerUp={finishSwipe}
+              onPointerCancel={finishSwipe}
+              onLostPointerCapture={finishSwipe}
+            >
+              {Math.abs(offset) > 90 && (
+                <strong className={offset > 0 ? "swipe-like" : "swipe-pass"}>
+                  {offset > 0 ? "Interested" : "Pass"}
+                </strong>
+              )}
               <div className="discover-accent" />
               <div className="discover-body">
                 <header className="discover-identity">
@@ -137,9 +190,9 @@ export default function Discover() {
                 </Link>
                 <div className="discover-actions">
                   <button disabled={saving} onClick={() => decide("pass")}
-                    className="discover-pass">&times; Pass</button>
+                    className="discover-pass"><X size={18} /> Pass</button>
                   <button disabled={saving} onClick={() => decide("interested")}
-                    className="discover-interested">&hearts; Interested</button>
+                    className="discover-interested"><Heart size={18} /> Interested</button>
                 </div>
               </div>
             </article>

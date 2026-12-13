@@ -50,66 +50,66 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white">
+    <div className="auth-page">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md space-y-5 rounded-2xl border border-slate-700 bg-slate-900 p-8"
+        className="w-full max-w-md space-y-5 rounded-2xl border border-slate-200 bg-white shadow-xl p-8"
       >
         <h1 className="text-3xl font-bold">Create account</h1>
 
-        {error && <p className="text-red-400">{error}</p>}
+        {error && <p className="text-red-700">{error}</p>}
 
         <input
           type="text"
-          placeholder="Full name"
+          aria-label="Full name" placeholder="Full name"
           autoComplete="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3"
+          className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3"
           required
         />
 
         <input
           type="text"
-          placeholder="Username"
+          aria-label="Username" placeholder="Username"
           autoComplete="username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3"
+          className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3"
           required
         />
 
         <input
           type="password"
-          placeholder="Password"
+          aria-label="Password" placeholder="Password"
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3"
+          className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3"
           required
         />
 
         <input
           type="password"
-          placeholder="Confirm password"
+          aria-label="Confirm password" placeholder="Confirm password"
           autoComplete="new-password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3"
+          className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3"
           required
         />
 
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg bg-cyan-500 p-3 font-semibold text-slate-950 disabled:opacity-50"
+          className="w-full rounded-lg bg-indigo-600 p-3 font-semibold text-white disabled:opacity-50"
         >
           {submitting ? "Creating account..." : "Register"}
         </button>
 
-        <p className="text-center text-slate-400">
+        <p className="text-center text-slate-600">
           Already have an account?{" "}
-          <Link to="/login" className="text-cyan-400">
+          <Link to="/login" className="text-indigo-700">
             Login
           </Link>
         </p>

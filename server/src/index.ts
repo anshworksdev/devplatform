@@ -4,6 +4,8 @@ import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import authRoutes from "./routes/authRoutes";
+import authMiddleware from "./middleware/authMiddleware";
+import { listMatches, unmatch } from "./controllers/matchController";
 import discoveryRoutes from "./routes/discoveryRoutes";
 import userRoutes from "./routes/userRoutes";
 
@@ -14,6 +16,9 @@ const MONGO_URI = process.env.MONGO_URI;
 
 app.use(cors({ origin: CLIENT_URL }));
 app.use(express.json());
+
+app.get("/api/matches", authMiddleware, listMatches);
+app.delete("/api/matches/:id", authMiddleware, unmatch);
 
 // Authentication routes
 app.use("/api/auth", authRoutes);

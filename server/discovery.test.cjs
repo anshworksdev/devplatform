@@ -48,6 +48,7 @@ test("authenticated discovery filters and decisions", async t => {
 
   t.mock.method(User, "exists", async query =>
     query._id === target && query["collaboration.available"] === true);
+  t.mock.method(Swipe, "exists", async () => null);
   const create = t.mock.method(Swipe, "create", async () => ({}));
   assert.equal((await post(me, "pass")).status, 400);
   assert.equal((await post(target, "invalid")).status, 400);

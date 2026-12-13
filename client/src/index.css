@@ -1,1 +1,74 @@
 @import "tailwindcss";
+@source "./";
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+button:enabled { cursor: pointer; }
+:focus-visible { @apply outline-2 outline-offset-2 outline-indigo-600; }
+
+.site-nav {
+  @apply flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 text-sm font-medium sm:px-8;
+}
+
+.brand, .account, .site-links, .site-links a, .hero-actions, .eyebrow, .sample-top, .sample-stack strong {
+  @apply flex items-center gap-2;
+}
+
+.brand { @apply text-xl font-extrabold tracking-tight; }
+.brand svg { @apply size-9 rounded-xl bg-indigo-600 p-1.5 text-white; }
+.account { @apply gap-3; }
+.account .active, .site-links .active { @apply text-indigo-700; }
+.account a.active, .account a[href="/profile"] { @apply max-w-24 truncate sm:max-w-44; }
+.account button { @apply px-2.5; }
+.site-links { @apply order-last w-full justify-between text-slate-600 md:order-0 md:w-auto md:gap-4; }
+.site-links a { @apply rounded-lg py-2 hover:text-indigo-700 sm:px-2; }
+.site-links svg { @apply hidden size-4 sm:block; }
+.site-links .active { @apply font-bold; }
+
+.landing, .auth-page {
+  min-height: calc(100svh - 70px);
+  background: radial-gradient(ellipse at 80% 24%, #e0e7ff, transparent 48%), linear-gradient(135deg, #fff, #f0fdfa);
+}
+
+.hero, .steps { @apply mx-auto grid max-w-6xl items-center gap-8 px-6; }
+.hero { @apply py-12 lg:grid-cols-2 lg:py-24; }
+.hero h1 { @apply my-5 text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl; }
+.hero em { @apply block text-indigo-600 not-italic; }
+.hero p, .steps p { @apply leading-relaxed text-slate-600; }
+.hero .eyebrow, .sample-top { @apply text-xs font-bold tracking-widest text-indigo-700 uppercase; }
+.hero-actions { @apply mt-7 flex-wrap gap-3; }
+.sample-stack { @apply relative isolate mx-auto my-4 w-11/12 max-w-sm; }
+.sample-stack::before, .sample-stack::after {
+  content: "";
+  @apply absolute inset-0 -z-10 rotate-6 rounded-3xl bg-indigo-500;
+}
+.sample-stack::after { @apply -rotate-6 bg-teal-200; }
+.sample-stack article { @apply space-y-4 rounded-3xl border border-white bg-white p-6 shadow-xl sm:p-8; }
+.sample-stack h2 { @apply text-3xl font-bold tracking-tight; }
+.sample-stack strong { @apply border-t border-slate-200 pt-4 text-sm text-indigo-700; }
+.steps { @apply items-start gap-4 pb-12 md:grid-cols-3; }
+.steps > div { @apply h-full rounded-2xl border border-slate-200 bg-white/80 p-6; }
+.steps svg { @apply text-indigo-600; }
+.steps h2 { @apply mt-4 mb-1 text-lg font-bold; }
+
+.auth-page { @apply grid place-items-center px-4 py-10; }
+.auth-page form { @apply w-full max-w-md; }
+.directory { @apply wrap-anywhere; }
+.directory :is(input, textarea, fieldset, button, .border) { border-color: #cbd5e1; }
+.directory input:not([type=checkbox]), .directory textarea { @apply bg-white; }
+.profile-sheet { @apply min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6; }
+.profile-sheet .text-gray-400 { @apply text-slate-600; }
+.profile-sheet .rounded-full.flex { @apply shrink-0; }
+@media (max-width: 25rem) {
+  .site-nav { @apply px-2 text-xs; }
+  .account { @apply gap-2; }
+  .brand { @apply text-base; }
+  .account [data-slot="button"] { @apply px-2; }
+  .directory { @apply px-3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

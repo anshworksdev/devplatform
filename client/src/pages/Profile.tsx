@@ -122,8 +122,8 @@ const Profile = () => {
   );
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
-      <div className="border border-gray-700 rounded-xl p-6">
+    <div className="directory max-w-4xl mx-auto p-6">
+      <div className="profile-sheet">
         <div className="flex flex-wrap justify-end gap-3 mb-4">
           <Link
             to={`/profile/${encodeURIComponent(user.username)}`}
@@ -142,7 +142,7 @@ const Profile = () => {
                 handleEdit();
               }
             }}
-            className="bg-cyan-600 text-white px-4 py-2 rounded-lg"
+            className="bg-indigo-600 text-white px-4 py-2 rounded-lg"
           >
             {isEditing ? "Cancel" : "Edit Profile"}
           </button>
@@ -259,7 +259,7 @@ const Profile = () => {
             <button
               type="submit"
               disabled={saving}
-              className="bg-cyan-600 text-white px-4 py-2 rounded-lg disabled:opacity-50"
+              className="bg-indigo-600 text-white px-4 py-2 rounded-lg disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save Changes"}
             </button>
@@ -267,7 +267,7 @@ const Profile = () => {
         )}
 
         <div className="flex items-center gap-5">
-          <div className="w-20 h-20 rounded-full bg-cyan-600 flex items-center justify-center text-3xl font-bold text-white">
+          <div className="w-20 h-20 rounded-full bg-indigo-600 flex items-center justify-center text-3xl font-bold text-white">
             {user.name.charAt(0).toUpperCase()}
           </div>
 
@@ -293,7 +293,7 @@ const Profile = () => {
               user.skills.map((skill, index) => (
                 <span
                   key={index}
-                  className="bg-cyan-500/10 text-cyan-600 px-3 py-1 rounded-full text-sm"
+                  className="bg-indigo-500/10 text-indigo-600 px-3 py-1 rounded-full text-sm"
                 >
                   {skill}
                 </span>
@@ -315,7 +315,7 @@ const Profile = () => {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-cyan-600 capitalize hover:underline"
+                  className="text-indigo-600 capitalize hover:underline"
                 >
                   {platform}
                 </a>
@@ -337,7 +337,7 @@ const Profile = () => {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="border border-cyan-600 text-cyan-600 px-4 py-2 rounded-lg capitalize"
+                  className="border border-indigo-600 text-indigo-600 px-4 py-2 rounded-lg capitalize"
                 >
                   {platform === "resume" ? "View Resume" : platform}
                 </a>

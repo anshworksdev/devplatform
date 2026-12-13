@@ -1,3 +1,6 @@
+import { CodeXml, Compass, Users, HeartHandshake, LogOut } from "lucide-react";
+import { Button } from "./components/ui/button";
+import Matches from "./pages/Matches";
 import Discover from "./pages/Discover";
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -9,7 +12,7 @@ import Explore from "./pages/Explore";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
-import { Routes, Route, Link, useNavigate } from "react-router-dom";
+import { Routes, Route, Link, NavLink, Navigate, Outlet, useNavigate } from "react-router-dom";
 
 import { useAuth } from "./hooks/useAuth";
 
@@ -24,38 +27,40 @@ function App() {
 
   return (
     <>
-      <nav className="p-4 flex flex-wrap items-center gap-4 border-b">
-        <Link to="/">Home</Link>
-        <Link to="/about">About</Link>
-        <Link to="/explore">Explore</Link>
-
-        {!loading &&
-          (user ? (
-            <>
-              <Link to="/discover">Discover</Link>
-              <Link to="/profile" className="ml-auto hover:text-cyan-600">
-                @{user.username}
-              </Link>
-
-              <button onClick={handleLogout} className="rounded-lg bg-red-600 px-4 py-2 text-white">
-                Logout
-              </button>
-            </>
-          ) : (
-            <div className="ml-auto flex items-center gap-4">
-              <Link to="/login">Login</Link>
-              <Link to="/register">Register</Link>
-            </div>
-          ))}
+      <nav className="site-nav" aria-label="Main">
+        <Link className="brand" to="/"><CodeXml />BuildMate</Link>
+        <div className="site-links">
+          <NavLink to="/explore"><Users />Explore</NavLink>
+          {user && <NavLink to="/discover"><Compass />Discover</NavLink>}
+          {user && <NavLink to="/matches"><HeartHandshake />Matches</NavLink>}
+          <NavLink to="/about">About</NavLink>
+        </div>
+        {!loading && (user ? (
+          <div className="account">
+            <NavLink to="/profile">@{user.username}</NavLink>
+            <Button variant="outline" aria-label="Log out" title="Log out" onClick={handleLogout}><LogOut /></Button>
+          </div>
+        ) : (
+          <div className="account">
+            <Link to="/login">Log in</Link>
+            <Button asChild><Link to="/register">Join free</Link></Button>
+          </div>
+        ))}
       </nav>
 
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        <Route element={
+          loading ? <p className="p-6" role="status">Checking session...</p>
+            : user ? <Navigate to="/" replace /> : <Outlet />
+        }>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
 
         <Route element={<ProtectedRoute />}>
+          <Route path="/matches" element={<Matches />} />
           <Route path="/discover" element={<Discover />} />
           <Route path="/profile" element={<Profile />} />
         </Route>

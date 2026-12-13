@@ -1,0 +1,7 @@
+{
+  "files.associations": {
+    "**/client/src/index.css": "tailwindcss",
+    "**/client/src/pages/Discover.css": "tailwindcss",
+    "**/client/src/pages/Matches.css": "tailwindcss"
+  }
+}
