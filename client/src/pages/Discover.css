@@ -1,0 +1,160 @@
+@reference "../index.css";
+
+.discover {
+  @apply min-h-screen px-4 py-8 text-slate-900 sm:py-12;
+  background: linear-gradient(160deg, #eef2ff, #f8fafc 55%, #ecfeff);
+}
+
+.discover-panel {
+  @apply rounded-2xl border border-slate-200 bg-white shadow-lg shadow-indigo-950/5;
+}
+
+.discover :is(input, select) {
+  @apply mt-2 block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 font-normal;
+}
+
+.discover button {
+  @apply min-h-11 cursor-pointer rounded-xl font-semibold transition-colors disabled:cursor-wait disabled:opacity-60;
+}
+
+.discover :focus-visible {
+  @apply outline-2 outline-offset-2 outline-indigo-600;
+}
+
+.discover article section {
+  @apply mt-0 border-none bg-slate-50 text-sm text-slate-700;
+}
+
+.discover-layout {
+  @apply mx-auto max-w-4xl;
+}
+
+.discover-title {
+  @apply text-3xl font-bold tracking-tight sm:text-4xl;
+}
+
+.discover-intro {
+  @apply mt-2 text-slate-600;
+}
+
+.discover-filters {
+  @apply my-6 p-5;
+}
+
+.discover-fields {
+  @apply grid min-w-0 items-end gap-4 text-sm font-medium;
+}
+
+.discover-filter-actions {
+  @apply flex items-center gap-5;
+}
+
+.discover-apply {
+  @apply bg-indigo-600 px-6 text-white hover:bg-indigo-700;
+}
+
+.discover-clear {
+  @apply text-slate-600 hover:text-indigo-700;
+}
+
+.discover-results {
+  @apply mx-auto max-w-xl text-center;
+}
+
+.discover-notice {
+  @apply mb-3 font-medium text-indigo-800;
+}
+
+.discover-error {
+  @apply mb-3 text-red-700;
+}
+
+.discover-card {
+  @apply overflow-hidden text-left wrap-anywhere;
+}
+
+.discover-accent {
+  @apply h-2 bg-linear-to-r from-indigo-600 via-violet-500 to-cyan-400;
+}
+
+.discover-body {
+  @apply space-y-5 p-5 sm:p-7;
+}
+
+.discover-identity {
+  @apply flex items-center gap-4;
+}
+
+.discover-avatar {
+  @apply grid size-16 shrink-0 place-items-center rounded-2xl bg-indigo-100 text-2xl font-bold text-indigo-700;
+}
+
+.discover-details {
+  @apply min-w-0;
+}
+
+.discover-name {
+  @apply text-2xl font-bold;
+}
+
+.discover-username {
+  @apply text-sm text-slate-500;
+}
+
+.discover-bio {
+  @apply whitespace-pre-wrap text-slate-600;
+}
+
+.discover-skills {
+  @apply flex flex-wrap gap-2;
+}
+
+.discover-skill {
+  @apply rounded-full bg-indigo-50 px-3 py-1 text-sm font-medium text-indigo-800;
+}
+
+.discover-profile-link {
+  @apply block text-center text-sm font-semibold text-indigo-700 hover:underline;
+}
+
+.discover-actions {
+  @apply grid grid-cols-2 gap-3;
+}
+
+.discover-pass {
+  @apply border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100;
+}
+
+.discover-interested {
+  @apply bg-emerald-700 text-white hover:bg-emerald-800;
+}
+
+.discover-empty {
+  @apply px-5 py-10;
+}
+
+.discover-illustration {
+  @apply mx-auto mb-5 w-24;
+}
+
+.discover-empty-title {
+  @apply text-xl font-bold;
+}
+
+.discover-hint {
+  @apply mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-600;
+}
+
+.discover-retry {
+  @apply mt-5 bg-indigo-50 px-5 text-indigo-700 hover:bg-indigo-100;
+}
+
+@media (min-width: 48rem) {
+  .discover-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .discover-filter-actions {
+    grid-column: 1 / -1;
+  }
+}

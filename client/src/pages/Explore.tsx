@@ -10,8 +10,6 @@ interface Developer {
   location?: string;
   avatar?: string;
   skills?: string[];
-  openToWork?: boolean;
-  opportunities?: string[];
   socialLinks?: {
     github?: string;
     linkedin?: string;
@@ -37,8 +35,6 @@ const Explore = () => {
 
   const [search, setSearch] = useState("");
   const [selectedSkill, setSelectedSkill] = useState("");
-  const [openToWork, setOpenToWork] = useState(false);
-  const [opportunity, setOpportunity] = useState("");
 
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -74,8 +70,6 @@ const Explore = () => {
           params: {
             search: search.trim(),
             skill: selectedSkill,
-            openToWork,
-            opportunity,
             page,
           },
           signal: controller.signal,
@@ -105,13 +99,11 @@ const Explore = () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [search, selectedSkill, openToWork, opportunity, page]);
+  }, [search, selectedSkill, page]);
 
   const clearFilters = () => {
     setSearch("");
     setSelectedSkill("");
-    setOpenToWork(false);
-    setOpportunity("");
     setPage(1);
   };
 
@@ -164,44 +156,7 @@ const Explore = () => {
       </div>
 
       <div className="flex flex-wrap items-center gap-4 mb-6">
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={openToWork}
-            onChange={(e) => {
-              setOpenToWork(e.target.checked);
-
-              if (!e.target.checked) {
-                setOpportunity("");
-              }
-
-              setPage(1);
-            }}
-          />
-          Open to work
-        </label>
-
-        <select
-          value={opportunity}
-          onChange={(e) => {
-            setOpportunity(e.target.value);
-
-            if (e.target.value) {
-              setOpenToWork(true);
-            }
-
-            setPage(1);
-          }}
-          className="border rounded-lg px-3 py-2"
-        >
-          <option value="">All opportunities</option>
-          <option value="Full-time">Full-time</option>
-          <option value="Internship">Internship</option>
-          <option value="Freelance">Freelance</option>
-          <option value="Collaboration">Collaboration</option>
-        </select>
-
-        {(search || selectedSkill || openToWork || opportunity) && (
+        {(search || selectedSkill) && (
           <button onClick={clearFilters} className="text-cyan-600">
             Clear filters
           </button>
@@ -232,16 +187,6 @@ const Explore = () => {
                     <p>@{developer.username}</p>
                   </div>
                 </div>
-
-                {developer.openToWork && (
-                  <div>
-                    <span className="bg-green-500/10 text-green-600 px-3 py-1 rounded-full text-sm">
-                      Open to work
-                    </span>
-
-                    <p className="text-sm mt-2">{developer.opportunities?.join(" · ")}</p>
-                  </div>
-                )}
 
                 <p>{developer.location}</p>
                 <p>{developer.bio || "No bio added yet."}</p>

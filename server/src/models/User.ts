@@ -1,6 +1,20 @@
 import mongoose, { Schema, Document } from "mongoose";
 
+export const goals = ["Coding partner", "Project collaboration", "Study buddy", "Hackathon teammate"];
+export const levels = ["", "Beginner", "Intermediate", "Advanced"];
+export const schedules = ["", "Under 1 hour", "1-2 hours", "2-4 hours", "4+ hours", "Flexible"];
+
+export interface Collaboration {
+  available: boolean;
+  goals: string[];
+  experience: string;
+  technologies: string[];
+  dailyAvailability: string;
+  description: string;
+}
+
 export interface IUser extends Document {
+  collaboration: Collaboration;
   name: string;
   username: string;
   password: string;
@@ -8,8 +22,6 @@ export interface IUser extends Document {
   location?: string;
   avatar?: string;
   skills: string[];
-  openToWork: boolean;
-  opportunities: string[];
   socialLinks: {
     github?: string;
     linkedin?: string;
@@ -67,20 +79,13 @@ const userSchema = new Schema<IUser>(
       default: [],
     },
 
-    openToWork: {
-      type: Boolean,
-      default: false,
-    },
-
-    opportunities: {
-      type: [String],
-      enum: [
-        "Full-time",
-        "Internship",
-        "Freelance",
-        "Collaboration",
-      ],
-      default: [],
+    collaboration: {
+      available: { type: Boolean, default: false },
+      goals: { type: [String], enum: goals, default: [] },
+      experience: { type: String, enum: levels, default: "" },
+      technologies: { type: [{ type: String, maxlength: 50 }], default: [] },
+      dailyAvailability: { type: String, enum: schedules, default: "" },
+      description: { type: String, maxlength: 500, default: "" },
     },
 
     socialLinks: {
@@ -99,7 +104,6 @@ const userSchema = new Schema<IUser>(
 );
 
 userSchema.index({ createdAt: -1, _id: -1 });
-userSchema.index({ openToWork: 1, createdAt: -1 });
 
 const User = mongoose.model<IUser>("User", userSchema);
 

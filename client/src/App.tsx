@@ -1,3 +1,4 @@
+import Discover from "./pages/Discover";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import Login from "./pages/Login";
@@ -31,6 +32,7 @@ function App() {
         {!loading &&
           (user ? (
             <>
+              <Link to="/discover">Discover</Link>
               <Link to="/profile" className="ml-auto hover:text-cyan-600">
                 @{user.username}
               </Link>
@@ -54,6 +56,7 @@ function App() {
         <Route path="/register" element={<Register />} />
 
         <Route element={<ProtectedRoute />}>
+          <Route path="/discover" element={<Discover />} />
           <Route path="/profile" element={<Profile />} />
         </Route>
 

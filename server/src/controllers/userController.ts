@@ -1,10 +1,10 @@
 import { Response } from "express";
-import User from "../models/User";
+import User, { goals, levels, schedules } from "../models/User";
 import ProfileView from "../models/ProfileView";
 import { AuthRequest } from "../middleware/authMiddleware";
 
 const publicFields =
-  "name username bio location avatar skills socialLinks openToWork opportunities createdAt";
+  "name username bio location avatar skills socialLinks createdAt";
 
 const linkFields = [
   "github",
@@ -15,13 +15,6 @@ const linkFields = [
   "portfolio",
   "resume",
 ] as const;
-
-const opportunityTypes = [
-  "Full-time",
-  "Internship",
-  "Freelance",
-  "Collaboration",
-];
 
 const isValidUrl = (value: unknown): value is string => {
   if (typeof value !== "string") return false;
@@ -51,7 +44,7 @@ export const getMe = async (
   res: Response
 ) => {
   try {
-    const user = await User.findById(req.userId).select("-password");
+    const user = await User.findById(req.userId).select(publicFields + " collaboration updatedAt");
 
     if (!user) {
       return res.status(404).json({
@@ -77,7 +70,7 @@ export const getPublicProfile = async (
       .toLowerCase();
 
     const user = await User.findOne({ username })
-      .select(publicFields);
+      .select(publicFields + " collaboration");
 
     if (!user) {
       return res.status(404).json({
@@ -92,6 +85,7 @@ export const getPublicProfile = async (
     return res.status(200).json({
       user: {
         ...user.toObject(),
+        collaboration: user.collaboration?.available ? user.collaboration : undefined,
         profileViews,
       },
     });
@@ -113,11 +107,9 @@ export const updateProfile = async (
       location,
       skills,
       socialLinks,
-      openToWork,
-      opportunities,
     } = req.body;
 
-    const user = await User.findById(req.userId);
+    const user = await User.findById(req.userId).select(publicFields + " collaboration updatedAt");
 
     if (!user) {
       return res.status(404).json({
@@ -186,29 +178,46 @@ export const updateProfile = async (
       ];
     }
 
-    if (openToWork !== undefined) {
-      if (typeof openToWork !== "boolean") {
-        return res.status(400).json({
-          message: "Invalid availability status",
-        });
+    const preferences = req.body.collaboration;
+    if (preferences !== undefined) {
+      if (!preferences || typeof preferences !== "object" || Array.isArray(preferences)) {
+        return res.status(400).json({ message: "Invalid collaboration preferences" });
       }
 
-      user.openToWork = openToWork;
-    }
+      const { available, experience, technologies, dailyAvailability, description } = preferences;
+      const selectedGoals = preferences.goals;
 
-    if (opportunities !== undefined) {
-      if (
-        !Array.isArray(opportunities) ||
-        !opportunities.every((item) =>
-          opportunityTypes.includes(item)
-        )
-      ) {
-        return res.status(400).json({
-          message: "Invalid opportunity preferences",
-        });
+      if (available !== undefined && typeof available !== "boolean") {
+        return res.status(400).json({ message: "Invalid collaboration status" });
+      }
+      if (experience !== undefined && !levels.includes(experience)) {
+        return res.status(400).json({ message: "Invalid experience level" });
+      }
+      if (dailyAvailability !== undefined && !schedules.includes(dailyAvailability)) {
+        return res.status(400).json({ message: "Invalid daily availability" });
+      }
+      if (description !== undefined && (typeof description !== "string" || description.length > 500)) {
+        return res.status(400).json({ message: "Use up to 500 characters for your collaboration description" });
+      }
+      if (selectedGoals !== undefined) {
+        if (!Array.isArray(selectedGoals) || selectedGoals.length > goals.length ||
+            !selectedGoals.every(goal => goals.includes(goal))) {
+          return res.status(400).json({ message: "Invalid collaboration goals" });
+        }
+        user.collaboration.goals = [...new Set<string>(selectedGoals)];
+      }
+      if (technologies !== undefined) {
+        if (!Array.isArray(technologies) || technologies.length > 20 ||
+            !technologies.every(item => typeof item === "string" && item.trim() && item.length <= 50)) {
+          return res.status(400).json({ message: "Use up to 20 technologies of 1-50 characters each" });
+        }
+        user.collaboration.technologies = [...new Set<string>(technologies.map(item => item.trim()))];
       }
 
-      user.opportunities = [...new Set<string>(opportunities)];
+      if (available !== undefined) user.collaboration.available = available;
+      if (experience !== undefined) user.collaboration.experience = experience;
+      if (dailyAvailability !== undefined) user.collaboration.dailyAvailability = dailyAvailability;
+      if (description !== undefined) user.collaboration.description = description.trim();
     }
 
     if (socialLinks !== undefined) {
@@ -267,10 +276,6 @@ export const getDevelopers = async (
       .trim()
       .slice(0, 50);
 
-    const opportunity = String(
-      req.query.opportunity || ""
-    );
-
     const requestedPage = Number(req.query.page || 1);
 
     const page =
@@ -300,15 +305,6 @@ export const getDevelopers = async (
         `^\\s*${escapeRegex(skill)}\\s*$`,
         "i"
       );
-    }
-
-    if (req.query.openToWork === "true") {
-      filter.openToWork = true;
-    }
-
-    if (opportunityTypes.includes(opportunity)) {
-      filter.openToWork = true;
-      filter.opportunities = opportunity;
     }
 
     const total = await User.countDocuments(filter);

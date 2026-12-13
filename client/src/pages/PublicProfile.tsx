@@ -3,15 +3,17 @@ import { useParams } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import api from "../lib/api";
 
+import CollaborationSummary from "../components/CollaborationSummary";
+import type { Collaboration } from "../context/AuthContext";
+
 interface PublicUser {
+  collaboration?: Collaboration;
   name: string;
   username: string;
   bio?: string;
   location?: string;
   avatar?: string;
   skills?: string[];
-  openToWork?: boolean;
-  opportunities?: string[];
   profileViews: number;
   socialLinks?: {
     github?: string;
@@ -113,21 +115,7 @@ const PublicProfile = () => {
         <p>@{user.username}</p>
         <p className="mt-2">{user.location}</p>
 
-        {user.openToWork && (
-          <div className="mt-4">
-            <span className="bg-green-500/10 text-green-600 px-3 py-1 rounded-full text-sm">
-              Open to work
-            </span>
-
-            <div className="flex flex-wrap gap-2 mt-3">
-              {user.opportunities?.map((item) => (
-                <span key={item} className="border rounded-full px-3 py-1 text-sm">
-                  {item}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
+        <CollaborationSummary value={user.collaboration} />
 
         <h2 className="text-xl font-semibold mt-6">About</h2>
         <p className="mt-2">{user.bio || "No bio added yet."}</p>
