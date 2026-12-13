@@ -4,26 +4,11 @@ import { useAuth } from "../hooks/useAuth";
 import api from "../lib/api";
 
 import CollaborationSummary from "../components/CollaborationSummary";
-import type { Collaboration } from "../context/AuthContext";
+import ProfileLinks from "../components/ProfileLinks";
+import type { User } from "../context/AuthContext";
 
-interface PublicUser {
-  collaboration?: Collaboration;
-  name: string;
-  username: string;
-  bio?: string;
-  location?: string;
-  avatar?: string;
-  skills?: string[];
+interface PublicUser extends User {
   profileViews: number;
-  socialLinks?: {
-    github?: string;
-    linkedin?: string;
-    twitter?: string;
-    instagram?: string;
-    website?: string;
-    portfolio?: string;
-    resume?: string;
-  };
 }
 
 const PublicProfile = () => {
@@ -88,17 +73,6 @@ const PublicProfile = () => {
   if (error) return <p className="p-6">{error}</p>;
   if (!user) return null;
 
-  const socialLinks = Object.entries(user.socialLinks ?? {}).filter(
-    ([platform, url]) =>
-      ["github", "linkedin", "twitter", "instagram"].includes(platform) &&
-      /^https?:\/\//i.test(url || ""),
-  );
-
-  const professionalLinks = Object.entries(user.socialLinks ?? {}).filter(
-    ([platform, url]) =>
-      ["website", "portfolio", "resume"].includes(platform) && /^https?:\/\//i.test(url || ""),
-  );
-
   return (
     <div className="directory max-w-3xl mx-auto p-6">
       <div className="profile-sheet">
@@ -130,45 +104,7 @@ const PublicProfile = () => {
           ))}
         </div>
 
-        {socialLinks.length > 0 && (
-          <>
-            <h2 className="text-xl font-semibold mt-6">Social Links</h2>
-
-            <div className="flex flex-wrap gap-4 mt-2">
-              {socialLinks.map(([platform, url]) => (
-                <a
-                  key={platform}
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-indigo-600 capitalize"
-                >
-                  {platform}
-                </a>
-              ))}
-            </div>
-          </>
-        )}
-
-        {professionalLinks.length > 0 && (
-          <>
-            <h2 className="text-xl font-semibold mt-6">Professional Links</h2>
-
-            <div className="flex flex-wrap gap-3 mt-3">
-              {professionalLinks.map(([platform, url]) => (
-                <a
-                  key={platform}
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="border border-indigo-600 text-indigo-600 px-4 py-2 rounded-lg capitalize"
-                >
-                  {platform === "resume" ? "View Resume" : platform}
-                </a>
-              ))}
-            </div>
-          </>
-        )}
+        <ProfileLinks links={user.socialLinks} />
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { Response } from "express";
-import User, { goals, levels, schedules } from "../models/User";
+import User from "../models/User";
+import { applyPreferences } from "./collaboration";
 import ProfileView from "../models/ProfileView";
 import { AuthRequest } from "../middleware/authMiddleware";
 
@@ -178,46 +179,9 @@ export const updateProfile = async (
       ];
     }
 
-    const preferences = req.body.collaboration;
-    if (preferences !== undefined) {
-      if (!preferences || typeof preferences !== "object" || Array.isArray(preferences)) {
-        return res.status(400).json({ message: "Invalid collaboration preferences" });
-      }
-
-      const { available, experience, technologies, dailyAvailability, description } = preferences;
-      const selectedGoals = preferences.goals;
-
-      if (available !== undefined && typeof available !== "boolean") {
-        return res.status(400).json({ message: "Invalid collaboration status" });
-      }
-      if (experience !== undefined && !levels.includes(experience)) {
-        return res.status(400).json({ message: "Invalid experience level" });
-      }
-      if (dailyAvailability !== undefined && !schedules.includes(dailyAvailability)) {
-        return res.status(400).json({ message: "Invalid daily availability" });
-      }
-      if (description !== undefined && (typeof description !== "string" || description.length > 500)) {
-        return res.status(400).json({ message: "Use up to 500 characters for your collaboration description" });
-      }
-      if (selectedGoals !== undefined) {
-        if (!Array.isArray(selectedGoals) || selectedGoals.length > goals.length ||
-            !selectedGoals.every(goal => goals.includes(goal))) {
-          return res.status(400).json({ message: "Invalid collaboration goals" });
-        }
-        user.collaboration.goals = [...new Set<string>(selectedGoals)];
-      }
-      if (technologies !== undefined) {
-        if (!Array.isArray(technologies) || technologies.length > 20 ||
-            !technologies.every(item => typeof item === "string" && item.trim() && item.length <= 50)) {
-          return res.status(400).json({ message: "Use up to 20 technologies of 1-50 characters each" });
-        }
-        user.collaboration.technologies = [...new Set<string>(technologies.map(item => item.trim()))];
-      }
-
-      if (available !== undefined) user.collaboration.available = available;
-      if (experience !== undefined) user.collaboration.experience = experience;
-      if (dailyAvailability !== undefined) user.collaboration.dailyAvailability = dailyAvailability;
-      if (description !== undefined) user.collaboration.description = description.trim();
+    if (req.body.collaboration !== undefined) {
+      const message = applyPreferences(user.collaboration, req.body.collaboration);
+      if (message) return res.status(400).json({ message });
     }
 
     if (socialLinks !== undefined) {
