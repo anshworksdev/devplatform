@@ -1,12 +1,21 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import axios from "axios";
 import { useAuth } from "../hooks/useAuth";
 
 const linkFields = ["github", "linkedin", "twitter", "instagram", "website", "portfolio", "resume"];
 
+const opportunityTypes = ["Full-time", "Internship", "Freelance", "Collaboration"];
+
 const Profile = () => {
   const { user, updateProfile } = useAuth();
+
   const [isEditing, setIsEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const [openToWork, setOpenToWork] = useState(false);
+  const [opportunities, setOpportunities] = useState<string[]>([]);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -21,9 +30,6 @@ const Profile = () => {
     portfolio: "",
     resume: "",
   });
-
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
 
   if (!user) return null;
 
@@ -42,8 +48,18 @@ const Profile = () => {
       resume: user.socialLinks?.resume || "",
     });
 
+    setOpenToWork(user.openToWork ?? false);
+    setOpportunities(user.opportunities ?? []);
     setError("");
     setIsEditing(true);
+  };
+
+  const toggleOpportunity = (opportunity: string) => {
+    setOpportunities((previous) =>
+      previous.includes(opportunity)
+        ? previous.filter((item) => item !== opportunity)
+        : [...previous, opportunity],
+    );
   };
 
   const handleSave = async () => {
@@ -55,10 +71,14 @@ const Profile = () => {
         name: formData.name.trim(),
         bio: formData.bio.trim(),
         location: formData.location.trim(),
+
         skills: formData.skills
           .split(",")
           .map((skill) => skill.trim())
           .filter(Boolean),
+
+        openToWork,
+        opportunities,
 
         socialLinks: {
           github: formData.github.trim(),
@@ -75,8 +95,8 @@ const Profile = () => {
     } catch (error) {
       setError(
         axios.isAxiosError(error)
-          ? error.response?.data?.message || "Failed to update profile."
-          : "Failed to update profile.",
+          ? error.response?.data?.message || "Failed to update profile"
+          : "Failed to update profile",
       );
     } finally {
       setSaving(false);
@@ -97,7 +117,14 @@ const Profile = () => {
   return (
     <div className="max-w-4xl mx-auto p-6">
       <div className="border border-gray-700 rounded-xl p-6">
-        <div className="flex justify-end mb-4">
+        <div className="flex flex-wrap justify-end gap-3 mb-4">
+          <Link
+            to={`/profile/${encodeURIComponent(user.username)}`}
+            className="border rounded-lg px-4 py-2"
+          >
+            View Public Profile
+          </Link>
+
           <button
             disabled={saving}
             onClick={() => {
@@ -108,7 +135,7 @@ const Profile = () => {
                 handleEdit();
               }
             }}
-            className="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg"
+            className="bg-cyan-600 text-white px-4 py-2 rounded-lg"
           >
             {isEditing ? "Cancel" : "Edit Profile"}
           </button>
@@ -144,7 +171,7 @@ const Profile = () => {
                         [field]: e.target.value,
                       })
                     }
-                    className="w-full border border-gray-700 rounded-lg p-3 bg-transparent"
+                    className="w-full border rounded-lg p-3 bg-transparent"
                   />
                 ) : (
                   <input
@@ -159,18 +186,46 @@ const Profile = () => {
                         [field]: e.target.value,
                       })
                     }
-                    className="w-full border border-gray-700 rounded-lg p-3 bg-transparent"
+                    className="w-full border rounded-lg p-3 bg-transparent"
                   />
                 )}
               </div>
             ))}
 
-            {error && <p className="text-red-500 text-sm">{error}</p>}
+            <div className="border rounded-lg p-4">
+              <h2 className="text-lg font-semibold mb-3">Availability</h2>
+
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={openToWork}
+                  onChange={(e) => setOpenToWork(e.target.checked)}
+                />
+                Open to opportunities
+              </label>
+
+              {openToWork && (
+                <div className="flex flex-wrap gap-4 mt-4">
+                  {opportunityTypes.map((opportunity) => (
+                    <label key={opportunity} className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={opportunities.includes(opportunity)}
+                        onChange={() => toggleOpportunity(opportunity)}
+                      />
+                      {opportunity}
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {error && <p className="text-red-500">{error}</p>}
 
             <button
               type="submit"
               disabled={saving}
-              className="bg-cyan-600 hover:bg-cyan-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg"
+              className="bg-cyan-600 text-white px-4 py-2 rounded-lg disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save Changes"}
             </button>
@@ -184,17 +239,34 @@ const Profile = () => {
 
           <div>
             <h1 className="text-3xl font-bold">{user.name}</h1>
-
             <p className="text-gray-400">@{user.username}</p>
+            <p>{user.location || "Location not added"}</p>
 
-            <p className="text-gray-400">{user.location || "Location not added"}</p>
+            {user.openToWork && (
+              <span className="inline-block mt-2 bg-green-500/10 text-green-600 px-3 py-1 rounded-full text-sm">
+                Open to work
+              </span>
+            )}
           </div>
         </div>
 
+        {user.openToWork && (
+          <div className="mt-6">
+            <h2 className="text-xl font-semibold">Open to opportunities</h2>
+
+            <div className="flex flex-wrap gap-2 mt-3">
+              {user.opportunities?.map((item) => (
+                <span key={item} className="border rounded-full px-3 py-1 text-sm">
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="mt-6">
           <h2 className="text-xl font-semibold">About</h2>
-
-          <p className="text-gray-400 mt-2">{user.bio || "No bio added yet."}</p>
+          <p className="mt-2">{user.bio || "No bio added yet."}</p>
         </div>
 
         <div className="mt-6">
@@ -205,13 +277,13 @@ const Profile = () => {
               user.skills.map((skill, index) => (
                 <span
                   key={index}
-                  className="bg-cyan-500/10 text-cyan-400 px-3 py-1 rounded-full text-sm"
+                  className="bg-cyan-500/10 text-cyan-600 px-3 py-1 rounded-full text-sm"
                 >
                   {skill}
                 </span>
               ))
             ) : (
-              <p className="text-gray-400">No skills added yet.</p>
+              <p>No skills added yet.</p>
             )}
           </div>
         </div>
@@ -227,13 +299,13 @@ const Profile = () => {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-cyan-400 capitalize hover:underline"
+                  className="text-cyan-600 capitalize hover:underline"
                 >
                   {platform}
                 </a>
               ))
             ) : (
-              <p className="text-gray-400">No social links added.</p>
+              <p>No social links added.</p>
             )}
           </div>
         </div>
@@ -249,13 +321,13 @@ const Profile = () => {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="border border-cyan-600 text-cyan-500 px-4 py-2 rounded-lg capitalize hover:bg-cyan-500/10"
+                  className="border border-cyan-600 text-cyan-600 px-4 py-2 rounded-lg capitalize"
                 >
                   {platform === "resume" ? "View Resume" : platform}
                 </a>
               ))
             ) : (
-              <p className="text-gray-400">No professional links added.</p>
+              <p>No professional links added.</p>
             )}
           </div>
         </div>

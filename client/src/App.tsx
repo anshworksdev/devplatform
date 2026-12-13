@@ -1,21 +1,18 @@
-import { useEffect, useState } from "react";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import Login from "./pages/Login";
-import api from "./lib/api";
-import { Routes, Route, Link, useNavigate } from "react-router-dom";
-import { useAuth } from "./hooks/useAuth";
-import Profile from "./pages/Profile";
-import ProtectedRoute from "./components/ProtectedRoute";
 import Register from "./pages/Register";
+import Profile from "./pages/Profile";
 import PublicProfile from "./pages/PublicProfile";
 import Explore from "./pages/Explore";
 
-type Health = { status: string; database: string };
+import ProtectedRoute from "./components/ProtectedRoute";
+
+import { Routes, Route, Link, useNavigate } from "react-router-dom";
+
+import { useAuth } from "./hooks/useAuth";
 
 function App() {
-  const [health, setHealth] = useState<Health | null>(null);
-  const [error, setError] = useState("");
   const { user, logout, loading } = useAuth();
   const navigate = useNavigate();
 
@@ -24,16 +21,9 @@ function App() {
     navigate("/login");
   };
 
-  useEffect(() => {
-    api
-      .get("/api/health")
-      .then((res) => setHealth(res.data))
-      .catch(() => setError("Could not reach the server"));
-  }, []);
-
   return (
     <>
-      <nav className="p-4 flex items-center gap-4">
+      <nav className="p-4 flex flex-wrap items-center gap-4 border-b">
         <Link to="/">Home</Link>
         <Link to="/about">About</Link>
         <Link to="/explore">Explore</Link>
@@ -41,17 +31,19 @@ function App() {
         {!loading &&
           (user ? (
             <>
-              <span className="ml-auto">@{user.username}</span>
+              <Link to="/profile" className="ml-auto hover:text-cyan-600">
+                @{user.username}
+              </Link>
 
               <button onClick={handleLogout} className="rounded-lg bg-red-600 px-4 py-2 text-white">
                 Logout
               </button>
             </>
           ) : (
-            <>
+            <div className="ml-auto flex items-center gap-4">
               <Link to="/login">Login</Link>
               <Link to="/register">Register</Link>
-            </>
+            </div>
           ))}
       </nav>
 
@@ -68,21 +60,20 @@ function App() {
         <Route path="/profile/:username" element={<PublicProfile />} />
 
         <Route path="/explore" element={<Explore />} />
+
+        <Route
+          path="*"
+          element={
+            <div className="p-6 text-center">
+              <h1 className="text-2xl font-bold">Page not found</h1>
+
+              <Link to="/" className="text-cyan-600 inline-block mt-4">
+                Go back home
+              </Link>
+            </div>
+          }
+        />
       </Routes>
-
-      <div className="p-6">
-        <h1 className="text-4xl font-bold">Dev Platform</h1>
-
-        {error && <p>{error}</p>}
-
-        {health && (
-          <p>
-            Server: {health.status} | Database: {health.database}
-          </p>
-        )}
-
-        {!health && !error && <p>Checking server...</p>}
-      </div>
     </>
   );
 }

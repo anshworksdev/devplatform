@@ -8,6 +8,8 @@ export interface IUser extends Document {
   location?: string;
   avatar?: string;
   skills: string[];
+  openToWork: boolean;
+  opportunities: string[];
   socialLinks: {
     github?: string;
     linkedin?: string;
@@ -65,6 +67,22 @@ const userSchema = new Schema<IUser>(
       default: [],
     },
 
+    openToWork: {
+      type: Boolean,
+      default: false,
+    },
+
+    opportunities: {
+      type: [String],
+      enum: [
+        "Full-time",
+        "Internship",
+        "Freelance",
+        "Collaboration",
+      ],
+      default: [],
+    },
+
     socialLinks: {
       github: { type: String, default: "" },
       linkedin: { type: String, default: "" },
@@ -79,6 +97,9 @@ const userSchema = new Schema<IUser>(
     timestamps: true,
   }
 );
+
+userSchema.index({ createdAt: -1, _id: -1 });
+userSchema.index({ openToWork: 1, createdAt: -1 });
 
 const User = mongoose.model<IUser>("User", userSchema);
 

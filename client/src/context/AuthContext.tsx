@@ -11,6 +11,8 @@ interface User {
   location?: string;
   avatar?: string;
   skills?: string[];
+  openToWork?: boolean;
+  opportunities?: string[];
   socialLinks?: {
     github?: string;
     linkedin?: string;
@@ -22,7 +24,12 @@ interface User {
   };
 }
 
-type ProfileUpdate = Partial<Pick<User, "name" | "bio" | "location" | "skills" | "socialLinks">>;
+type ProfileUpdate = Partial<
+  Pick<
+    User,
+    "name" | "bio" | "location" | "skills" | "socialLinks" | "openToWork" | "opportunities"
+  >
+>;
 
 interface AuthContextType {
   user: User | null;
