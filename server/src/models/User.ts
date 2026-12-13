@@ -1,4 +1,3 @@
-
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface IUser extends Document {
@@ -14,6 +13,9 @@ export interface IUser extends Document {
     linkedin?: string;
     twitter?: string;
     instagram?: string;
+    website?: string;
+    portfolio?: string;
+    resume?: string;
   };
   createdAt: Date;
   updatedAt: Date;
@@ -68,6 +70,9 @@ const userSchema = new Schema<IUser>(
       linkedin: { type: String, default: "" },
       twitter: { type: String, default: "" },
       instagram: { type: String, default: "" },
+      website: { type: String, default: "" },
+      portfolio: { type: String, default: "" },
+      resume: { type: String, default: "" },
     },
   },
   {

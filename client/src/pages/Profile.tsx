@@ -1,5 +1,8 @@
 import { useState } from "react";
+import axios from "axios";
 import { useAuth } from "../hooks/useAuth";
+
+const linkFields = ["github", "linkedin", "twitter", "instagram", "website", "portfolio", "resume"];
 
 const Profile = () => {
   const { user, updateProfile } = useAuth();
@@ -14,6 +17,9 @@ const Profile = () => {
     linkedin: "",
     twitter: "",
     instagram: "",
+    website: "",
+    portfolio: "",
+    resume: "",
   });
 
   const [saving, setSaving] = useState(false);
@@ -31,6 +37,9 @@ const Profile = () => {
       linkedin: user.socialLinks?.linkedin || "",
       twitter: user.socialLinks?.twitter || "",
       instagram: user.socialLinks?.instagram || "",
+      website: user.socialLinks?.website || "",
+      portfolio: user.socialLinks?.portfolio || "",
+      resume: user.socialLinks?.resume || "",
     });
 
     setError("");
@@ -50,27 +59,47 @@ const Profile = () => {
           .split(",")
           .map((skill) => skill.trim())
           .filter(Boolean),
+
         socialLinks: {
           github: formData.github.trim(),
           linkedin: formData.linkedin.trim(),
           twitter: formData.twitter.trim(),
           instagram: formData.instagram.trim(),
+          website: formData.website.trim(),
+          portfolio: formData.portfolio.trim(),
+          resume: formData.resume.trim(),
         },
       });
 
       setIsEditing(false);
-    } catch {
-      setError("Failed to update profile. Please try again.");
+    } catch (error) {
+      setError(
+        axios.isAxiosError(error)
+          ? error.response?.data?.message || "Failed to update profile."
+          : "Failed to update profile.",
+      );
     } finally {
       setSaving(false);
     }
   };
+
+  const socialLinks = Object.entries(user.socialLinks ?? {}).filter(
+    ([platform, url]) =>
+      ["github", "linkedin", "twitter", "instagram"].includes(platform) &&
+      /^https?:\/\//i.test(url || ""),
+  );
+
+  const professionalLinks = Object.entries(user.socialLinks ?? {}).filter(
+    ([platform, url]) =>
+      ["website", "portfolio", "resume"].includes(platform) && /^https?:\/\//i.test(url || ""),
+  );
 
   return (
     <div className="max-w-4xl mx-auto p-6">
       <div className="border border-gray-700 rounded-xl p-6">
         <div className="flex justify-end mb-4">
           <button
+            disabled={saving}
             onClick={() => {
               if (isEditing) {
                 setIsEditing(false);
@@ -84,6 +113,7 @@ const Profile = () => {
             {isEditing ? "Cancel" : "Edit Profile"}
           </button>
         </div>
+
         {isEditing && (
           <form
             className="space-y-4 mb-8"
@@ -95,7 +125,11 @@ const Profile = () => {
             {Object.entries(formData).map(([field, value]) => (
               <div key={field}>
                 <label htmlFor={field} className="block mb-1 capitalize font-medium">
-                  {field === "skills" ? "Skills (comma-separated)" : field}
+                  {field === "skills"
+                    ? "Skills (comma-separated)"
+                    : field === "resume"
+                      ? "Resume URL (public link)"
+                      : field}
                 </label>
 
                 {field === "bio" ? (
@@ -115,7 +149,8 @@ const Profile = () => {
                 ) : (
                   <input
                     id={field}
-                    type="text"
+                    type={linkFields.includes(field) ? "url" : "text"}
+                    placeholder={linkFields.includes(field) ? "https://..." : undefined}
                     value={value}
                     required={field === "name"}
                     onChange={(e) =>
@@ -141,6 +176,7 @@ const Profile = () => {
             </button>
           </form>
         )}
+
         <div className="flex items-center gap-5">
           <div className="w-20 h-20 rounded-full bg-cyan-600 flex items-center justify-center text-3xl font-bold text-white">
             {user.name.charAt(0).toUpperCase()}
@@ -184,9 +220,8 @@ const Profile = () => {
           <h2 className="text-xl font-semibold">Social Links</h2>
 
           <div className="flex flex-wrap gap-4 mt-3">
-            {Object.entries(user.socialLinks || {})
-              .filter(([, url]) => /^https?:\/\//i.test(url || ""))
-              .map(([platform, url]) => (
+            {socialLinks.length ? (
+              socialLinks.map(([platform, url]) => (
                 <a
                   key={platform}
                   href={url}
@@ -196,7 +231,32 @@ const Profile = () => {
                 >
                   {platform}
                 </a>
-              ))}
+              ))
+            ) : (
+              <p className="text-gray-400">No social links added.</p>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-6">
+          <h2 className="text-xl font-semibold">Professional Links</h2>
+
+          <div className="flex flex-wrap gap-3 mt-3">
+            {professionalLinks.length ? (
+              professionalLinks.map(([platform, url]) => (
+                <a
+                  key={platform}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border border-cyan-600 text-cyan-500 px-4 py-2 rounded-lg capitalize hover:bg-cyan-500/10"
+                >
+                  {platform === "resume" ? "View Resume" : platform}
+                </a>
+              ))
+            ) : (
+              <p className="text-gray-400">No professional links added.</p>
+            )}
           </div>
         </div>
       </div>

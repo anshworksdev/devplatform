@@ -14,6 +14,9 @@ interface PublicUser {
     linkedin?: string;
     twitter?: string;
     instagram?: string;
+    website?: string;
+    portfolio?: string;
+    resume?: string;
   };
 }
 
@@ -48,6 +51,17 @@ const PublicProfile = () => {
   if (error) return <p>{error}</p>;
   if (!user) return null;
 
+  const socialLinks = Object.entries(user.socialLinks ?? {}).filter(
+    ([platform, url]) =>
+      ["github", "linkedin", "twitter", "instagram"].includes(platform) &&
+      /^https?:\/\//i.test(url || ""),
+  );
+
+  const professionalLinks = Object.entries(user.socialLinks ?? {}).filter(
+    ([platform, url]) =>
+      ["website", "portfolio", "resume"].includes(platform) && /^https?:\/\//i.test(url || ""),
+  );
+
   return (
     <div className="max-w-3xl mx-auto p-6">
       <div className="border rounded-xl p-6">
@@ -71,23 +85,45 @@ const PublicProfile = () => {
           ))}
         </div>
 
-        <h2 className="text-xl font-semibold mt-6">Social Links</h2>
+        {socialLinks.length > 0 && (
+          <>
+            <h2 className="text-xl font-semibold mt-6">Social Links</h2>
 
-        <div className="flex flex-wrap gap-4 mt-2">
-          {Object.entries(user.socialLinks ?? {})
-            .filter(([, url]) => /^https?:\/\//i.test(url))
-            .map(([platform, url]) => (
-              <a
-                key={platform}
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-cyan-500 capitalize"
-              >
-                {platform}
-              </a>
-            ))}
-        </div>
+            <div className="flex flex-wrap gap-4 mt-2">
+              {socialLinks.map(([platform, url]) => (
+                <a
+                  key={platform}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-cyan-500 capitalize"
+                >
+                  {platform}
+                </a>
+              ))}
+            </div>
+          </>
+        )}
+
+        {professionalLinks.length > 0 && (
+          <>
+            <h2 className="text-xl font-semibold mt-6">Professional Links</h2>
+
+            <div className="flex flex-wrap gap-3 mt-3">
+              {professionalLinks.map(([platform, url]) => (
+                <a
+                  key={platform}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border border-cyan-600 text-cyan-500 px-4 py-2 rounded-lg capitalize hover:bg-cyan-500/10"
+                >
+                  {platform === "resume" ? "View Resume" : platform}
+                </a>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

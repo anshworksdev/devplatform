@@ -1,7 +1,37 @@
-
 import { Response } from "express";
 import User from "../models/User";
 import { AuthRequest } from "../middleware/authMiddleware";
+
+const linkFields = [
+  "github",
+  "linkedin",
+  "twitter",
+  "instagram",
+  "website",
+  "portfolio",
+  "resume",
+] as const;
+
+const isValidUrl = (value: unknown): value is string => {
+  if (typeof value !== "string") return false;
+
+  if (value.trim() === "") return true;
+
+  if (value.length > 2048) return false;
+
+  try {
+    const url = new URL(value.trim());
+
+    return (
+      ["http:", "https:"].includes(url.protocol) &&
+      Boolean(url.hostname) &&
+      !url.username &&
+      !url.password
+    );
+  } catch {
+    return false;
+  }
+};
 
 export const getMe = async (req: AuthRequest, res: Response) => {
   try {
@@ -13,15 +43,14 @@ export const getMe = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    return res.status(200).json({
-      user,
-    });
+    return res.status(200).json({ user });
   } catch {
     return res.status(500).json({
       message: "Failed to fetch user profile",
     });
   }
 };
+
 export const getPublicProfile = async (
   req: AuthRequest,
   res: Response
@@ -31,10 +60,9 @@ export const getPublicProfile = async (
       .trim()
       .toLowerCase();
 
-    const user = await User.findOne({ username })
-      .select(
-        "name username bio location avatar skills socialLinks createdAt"
-      );
+    const user = await User.findOne({ username }).select(
+      "name username bio location avatar skills socialLinks createdAt"
+    );
 
     if (!user) {
       return res.status(404).json({
@@ -43,14 +71,12 @@ export const getPublicProfile = async (
     }
 
     return res.status(200).json({ user });
-  } catch (error) {
+  } catch {
     return res.status(500).json({
       message: "Failed to fetch developer profile",
     });
   }
 };
-
-
 
 export const updateProfile = async (
   req: AuthRequest,
@@ -73,12 +99,33 @@ export const updateProfile = async (
     if (skills !== undefined) user.skills = skills;
 
     if (socialLinks !== undefined) {
-      user.socialLinks = {
-        github: socialLinks.github ?? user.socialLinks.github,
-        linkedin: socialLinks.linkedin ?? user.socialLinks.linkedin,
-        twitter: socialLinks.twitter ?? user.socialLinks.twitter,
-        instagram: socialLinks.instagram ?? user.socialLinks.instagram,
-      };
+      if (
+        !socialLinks ||
+        typeof socialLinks !== "object" ||
+        Array.isArray(socialLinks)
+      ) {
+        return res.status(400).json({
+          message: "Invalid social links",
+        });
+      }
+
+      for (const field of linkFields) {
+        const value = socialLinks[field];
+
+        if (value !== undefined && !isValidUrl(value)) {
+          return res.status(400).json({
+            message: `Invalid URL for ${field}`,
+          });
+        }
+      }
+
+      for (const field of linkFields) {
+        const value = socialLinks[field];
+
+        if (typeof value === "string") {
+          user.set(`socialLinks.${field}`, value.trim());
+        }
+      }
     }
 
     await user.save();
@@ -87,7 +134,7 @@ export const updateProfile = async (
       message: "Profile updated successfully",
       user,
     });
-  } catch (error) {
+  } catch {
     return res.status(400).json({
       message: "Failed to update profile",
     });
@@ -106,7 +153,7 @@ export const getDevelopers = async (
       .sort({ createdAt: -1 });
 
     return res.status(200).json({ developers });
-  } catch (error) {
+  } catch {
     return res.status(500).json({
       message: "Failed to fetch developers",
     });

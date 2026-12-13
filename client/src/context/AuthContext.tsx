@@ -16,17 +16,20 @@ interface User {
     linkedin?: string;
     twitter?: string;
     instagram?: string;
+    website?: string;
+    portfolio?: string;
+    resume?: string;
   };
 }
+
+type ProfileUpdate = Partial<Pick<User, "name" | "bio" | "location" | "skills" | "socialLinks">>;
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => void;
-  updateProfile: (
-    data: Partial<Pick<User, "name" | "bio" | "location" | "skills" | "socialLinks">>,
-  ) => Promise<void>;
+  updateProfile: (data: ProfileUpdate) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -75,9 +78,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(null);
   };
 
-  const updateProfile = async (
-    data: Partial<Pick<User, "name" | "bio" | "location" | "skills" | "socialLinks">>,
-  ) => {
+  const updateProfile = async (data: ProfileUpdate) => {
     const response = await api.patch("/api/users/me", data);
     setUser(response.data.user);
   };
