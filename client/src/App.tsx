@@ -8,6 +8,8 @@ import { useAuth } from "./hooks/useAuth";
 import Profile from "./pages/Profile";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Register from "./pages/Register";
+import PublicProfile from "./pages/PublicProfile";
+import Explore from "./pages/Explore";
 
 type Health = { status: string; database: string };
 
@@ -34,6 +36,7 @@ function App() {
       <nav className="p-4 flex items-center gap-4">
         <Link to="/">Home</Link>
         <Link to="/about">About</Link>
+        <Link to="/explore">Explore</Link>
 
         {!loading &&
           (user ? (
@@ -61,6 +64,10 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<Profile />} />
         </Route>
+
+        <Route path="/profile/:username" element={<PublicProfile />} />
+
+        <Route path="/explore" element={<Explore />} />
       </Routes>
 
       <div className="p-6">

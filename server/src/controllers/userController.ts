@@ -22,8 +22,33 @@ export const getMe = async (req: AuthRequest, res: Response) => {
     });
   }
 };
+export const getPublicProfile = async (
+  req: AuthRequest,
+  res: Response
+) => {
+  try {
+    const username = String(req.params.username)
+      .trim()
+      .toLowerCase();
 
+    const user = await User.findOne({ username })
+      .select(
+        "name username bio location avatar skills socialLinks createdAt"
+      );
 
+    if (!user) {
+      return res.status(404).json({
+        message: "Developer not found",
+      });
+    }
+
+    return res.status(200).json({ user });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Failed to fetch developer profile",
+    });
+  }
+};
 
 
 
@@ -65,6 +90,25 @@ export const updateProfile = async (
   } catch (error) {
     return res.status(400).json({
       message: "Failed to update profile",
+    });
+  }
+};
+
+export const getDevelopers = async (
+  req: AuthRequest,
+  res: Response
+) => {
+  try {
+    const developers = await User.find()
+      .select(
+        "name username bio location avatar skills socialLinks createdAt"
+      )
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({ developers });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Failed to fetch developers",
     });
   }
 };
